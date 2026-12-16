@@ -6,7 +6,7 @@ API docs: https://kp.gfz.de/en/data
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -44,8 +44,8 @@ def fetch_years(first_year: int, last_year: int) -> pd.Series:
     parts = []
     with httpx.Client(timeout=60) as client:
         for year in range(first_year, last_year + 1):
-            start = datetime(year, 1, 1, tzinfo=timezone.utc)
-            end = datetime(year, 12, 31, 21, tzinfo=timezone.utc)
+            start = datetime(year, 1, 1, tzinfo=UTC)
+            end = datetime(year, 12, 31, 21, tzinfo=UTC)
             parts.append(fetch_kp(start, end, client))
     return pd.concat(parts).loc[lambda s: ~s.index.duplicated()]
 
@@ -53,7 +53,7 @@ def fetch_years(first_year: int, last_year: int) -> pd.Series:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download historical Kp from GFZ Potsdam")
     parser.add_argument("--from-year", type=int, default=1996)
-    parser.add_argument("--to-year", type=int, default=datetime.now(timezone.utc).year)
+    parser.add_argument("--to-year", type=int, default=datetime.now(UTC).year)
     parser.add_argument("--out", type=Path, default=Path("data/kp_history.csv"))
     args = parser.parse_args()
 

@@ -28,7 +28,7 @@ def parse_swpc(payload: list) -> pd.Series:
         return pd.Series(dtype="float64", name="kp")
     if isinstance(payload[0], list):  # legacy: first row is the header
         header, *rows = payload
-        records = [dict(zip(header, row)) for row in rows]
+        records = [dict(zip(header, row, strict=False)) for row in rows]
     else:
         records = payload
     times = pd.to_datetime([_pick(r, _TIME_KEYS) for r in records], utc=True)

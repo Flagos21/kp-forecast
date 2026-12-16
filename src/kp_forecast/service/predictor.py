@@ -45,7 +45,7 @@ class Predictor:
                 round(float(k), 2),
                 round(float(p), 3),
             )
-            for i, (k, p) in enumerate(zip(pred, prob))
+            for i, (k, p) in enumerate(zip(pred, prob, strict=True))
         ]
 
     @staticmethod
