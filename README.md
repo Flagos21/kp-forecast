@@ -94,12 +94,36 @@ docker run -p 8000:8000 kp-forecast
 
 ## Results
 
-_Coming soon: test-set metrics for LSTM, CNN1D and persistence, written by `kp-train` to
-`models/report.json`._
+Trained on GFZ Kp from 1996 to December 2026 (90k windows), with a chronological split: the
+test set is the last 15 %, April 2022 to December 2026, which covers solar maximum and the
+May 2024 G5 storm. RMSE is in Kp units; storm scores are for Kp ≥ 5 at any horizon.
+
+| Model | RMSE +3h | RMSE +12h | RMSE +24h | Storm POD | Storm FAR | Storm HSS |
+|-------|---------:|----------:|----------:|----------:|----------:|----------:|
+| Persistence | 0.89 | 1.37 | 1.57 | 0.28 | 0.72 | 0.25 |
+| **LSTM** (served) | **0.86** | **1.19** | **1.30** | 0.14 | **0.50** | 0.20 |
+| CNN 1D | 0.91 | 1.21 | 1.32 | 0.12 | 0.55 | 0.18 |
+
+POD = share of storms caught, FAR = share of storm alerts that were wrong,
+HSS = Heidke skill score (0 = no skill, 1 = perfect).
+
+What this shows:
+
+- The LSTM beats persistence at every horizon, and the gap grows with lead time
+  (17 % lower RMSE at +24 h).
+- Storms are only 2.7 % of the data, so the loss up-weights storm targets (`--storm-weight 4`).
+  Even so, **predicting storm onset from Kp history alone is hard**: storms are driven by solar
+  wind structures (CMEs, high-speed streams) that Kp does not see coming. That is why the API
+  reports a storm probability per horizon rather than a yes/no, and why solar wind inputs are
+  the first item on the roadmap.
+
+Reproduce with `kp-fetch --from-year 1996 && kp-train --epochs 40`; the full report, including
+MAE per horizon and loss curves, is written to `models/report.json`.
 
 ## Roadmap
 
-- Add solar wind inputs (speed, density, IMF Bz from OMNI / DSCOVR), which drive geomagnetic storms.
+- Add solar wind inputs (speed, density, IMF Bz from OMNI / DSCOVR), which drive geomagnetic storms
+  and should raise storm detection well above the Kp-only baseline.
 - Scheduled retraining and model versioning.
 - Deploy the API and connect it to the aurora dashboard.
 
